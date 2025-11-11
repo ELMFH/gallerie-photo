@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Galerie Photo Accessible</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background:#f5f7fb; }
+    .container { max-width: 1000px; margin: 40px auto; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; }
+    figure { margin:0; background:white; border-radius:8px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.08); cursor: pointer; outline: none; transition: transform .18s ease, box-shadow .18s ease; }
+    figure:focus, figure:hover { transform: translateY(-6px); box-shadow:0 12px 30px rgba(0,0,0,.12); }
+    .thumb { width:100%; height:160px; object-fit:cover; display:block; transition: transform .25s ease; }
+    figcaption { padding:10px 12px; font-size:0.95rem; color:#333; display:flex; justify-content:space-between; align-items:center; }
+    .meta { font-size:.85rem; color:#6b7280; }
+    .badge-focus { font-size:.75rem; color:#fff; background:#0d6efd; padding:4px 8px; border-radius:999px; }
+    /* Modal styles */
+    .modal-overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.6); z-index:1050; }
+    .modal-dialog-custom { max-width:900px; width:95%; background:#fff; border-radius:8px; box-shadow:0 20px 50px rgba(0,0,0,.4); padding:12px; }
+    .modal-image { width:100%; height:60vh; object-fit:contain; background:#111; display:block; }
+    .visually-hidden { position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; border:0; padding:0; margin:-1px; }
+    .instructions { font-size:.88rem; color:#374151; margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <main class="container" id="main" role="main" aria-labelledby="page-title">
+    <h1 id="page-title" class="mb-3">Galerie Photo — Accessible & Interactive</h1>
+
+    <p class="instructions">
+      Utilise la souris, ou le clavier : <strong>Tab</strong> pour naviguer entre les images, <strong>← / →</strong> pour changer de sélection, <strong>Enter</strong> ou <strong>Space</strong> pour ouvrir, <strong>Esc</strong> pour fermer la vue agrandie.
+    </p>
+
+    <!-- Gallery -->
+    <section id="gallery" class="gallery-grid" role="region" aria-label="Galerie de photos">
+      <!-- Chaque figure aura tabindex ajouté automatiquement si manquant -->
+      <figure data-id="1" aria-label="Photo d'un paysage montagneux">
+        <img class="thumb" src="https://picsum.photos/id/1018/800/600" loading="lazy" alt="Chaîne de montagnes au coucher du soleil" />
+        <figcaption>
+          <span>Montagnes au coucher</span>
+          <span class="meta">📷 John</span>
+        </figcaption>
+      </figure>
+
+      <figure data-id="2" aria-label="Photo d'une plage avec mer turquoise">
+        <img class="thumb" src="https://picsum.photos/id/1015/800/600" loading="lazy" alt="Plage avec eau turquoise et ciel bleu" />
+        <figcaption>
+          <span>Plage turquoise</span>
+          <span class="meta">📷 Maria</span>
+        </figcaption>
+      </figure>
+
+      <figure data-id="3" aria-label="Photo d'une ville la nuit">
+        <img class="thumb" src="https://picsum.photos/id/1031/800/600" loading="lazy" alt="Vue d'une ville illuminée la nuit" />
+        <figcaption>
+          <span>Ville la nuit</span>
+          <span class="meta">📷 Ali</span>
+        </figcaption>
+      </figure>
+
+      <figure data-id="4" aria-label="Photo d'une forêt dense">
+        <img class="thumb" src="https://picsum.photos/id/1043/800/600" loading="lazy" alt="Forêt dense avec lumière traversant les arbres" />
+        <figcaption>
+          <span>Forêt lumineuse</span>
+          <span class="meta">📷 Laila</span>
+        </figcaption>
+      </figure>
+
+      <figure data-id="5" aria-label="Photo d'un désert avec dunes">
+        <img class="thumb" src="https://picsum.photos/id/1002/800/600" loading="lazy" alt="Dunes de sable dans un désert" />
+        <figcaption>
+          <span>Desert dunes</span>
+          <span class="meta">📷 Omar</span>
+        </figcaption>
+      </figure>
+
+      <figure data-id="6" aria-label="Photo d'un ciel étoilé">
+        <img class="thumb" src="https://picsum.photos/id/1063/800/600" loading="lazy" alt="Ciel nocturne rempli d'étoiles" />
+        <figcaption>
+          <span>Ciel étoilé</span>
+          <span class="meta">📷 Nadia</span>
+        </figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <!-- Modal (hidden by default) -->
+  <div id="modal" class="visually-hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-overlay" id="modal-overlay" tabindex="-1">
+      <div class="modal-dialog-custom" role="document">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 id="modal-title" class="h5 m-0">Aperçu</h2>
+          <div>
+            <button id="prev-btn" class="btn btn-outline-secondary btn-sm me-2" aria-label="Image précédente">←</button>
+            <button id="next-btn" class="btn btn-outline-secondary btn-sm me-2" aria-label="Image suivante">→</button>
+            <button id="close-btn" class="btn btn-danger btn-sm" aria-label="Fermer la vue agrandie">Fermer</button>
+          </div>
+        </div>
+        <img id="modal-image" class="modal-image" src="" alt="" />
+        <p id="modal-caption" class="mt-2 mb-0" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
